@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morse Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="logo">
+      <span class="logo-dot">·</span>
+      <span class="logo-dash">—</span>
+      <h1>Morse Practice</h1>
+    </div>
+    <nav class="mode-nav" role="tablist" aria-label="Practice modes">
+      <button type="button" class="mode-btn active" data-mode="listen" role="tab" aria-selected="true">Listen</button>
+      <button type="button" class="mode-btn" data-mode="send" role="tab" aria-selected="false">Send</button>
+      <button type="button" class="mode-btn" data-mode="decode" role="tab" aria-selected="false">Decode</button>
+      <button type="button" class="mode-btn" data-mode="reference" role="tab" aria-selected="false">Chart</button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- Listen mode -->
+    <section class="panel active" id="panel-listen" data-panel="listen">
+      <p class="panel-desc">Hear the signal, then type the letter or number.</p>
+      <div class="challenge-card">
+        <div class="signal-display" id="listen-signal" aria-live="polite"></div>
+        <button type="button" class="btn btn-primary btn-lg" id="listen-play">
+          <span class="btn-icon">▶</span> Play again
+        </button>
+      </div>
+      <form class="answer-form" id="listen-form">
+        <label for="listen-input" class="sr-only">Your answer</label>
+        <input type="text" id="listen-input" class="answer-input" maxlength="1" autocomplete="off" spellcheck="false" placeholder="?" inputmode="text">
+        <button type="submit" class="btn btn-primary">Check</button>
+      </form>
+      <p class="feedback" id="listen-feedback" aria-live="assertive"></p>
+    </section>
+
+    <!-- Send mode -->
+    <section class="panel" id="panel-send" data-panel="send">
+      <p class="panel-desc">Tap dot and dash to build the code for this character.</p>
+      <div class="challenge-card">
+        <span class="target-char" id="send-target">A</span>
+      </div>
+      <div class="signal-display editable" id="send-signal" aria-live="polite"></div>
+      <div class="tap-controls">
+        <button type="button" class="btn btn-dot" id="send-dot" aria-label="Dot">·</button>
+        <button type="button" class="btn btn-dash" id="send-dash" aria-label="Dash">—</button>
+        <button type="button" class="btn btn-ghost" id="send-clear">Clear</button>
+        <button type="button" class="btn btn-ghost" id="send-hint">Hint</button>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn btn-primary" id="send-check">Check</button>
+        <button type="button" class="btn btn-ghost" id="send-skip">Skip</button>
+      </div>
+      <p class="feedback" id="send-feedback" aria-live="assertive"></p>
+    </section>
+
+    <!-- Decode mode -->
+    <section class="panel" id="panel-decode" data-panel="decode">
+      <p class="panel-desc">Read the pattern and identify the character.</p>
+      <div class="challenge-card">
+        <div class="signal-display large" id="decode-signal"></div>
+      </div>
+      <form class="answer-form" id="decode-form">
+        <label for="decode-input" class="sr-only">Your answer</label>
+        <input type="text" id="decode-input" class="answer-input" maxlength="1" autocomplete="off" spellcheck="false" placeholder="?" inputmode="text">
+        <button type="submit" class="btn btn-primary">Check</button>
+      </form>
+      <p class="feedback" id="decode-feedback" aria-live="assertive"></p>
+    </section>
+
+    <!-- Reference chart -->
+    <section class="panel" id="panel-reference" data-panel="reference">
+      <p class="panel-desc">International Morse code reference. Click any cell to hear it.</p>
+      <div class="chart-grid" id="reference-chart"></div>
+    </section>
+  </main>
+
+  <aside class="sidebar">
+    <div class="stat-card">
+      <h2>Session</h2>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value" id="stat-correct">0</span>
+          <span class="stat-label">Correct</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-streak">0</span>
+          <span class="stat-label">Streak</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">Attempts</span>
+        </div>
+      </div>
+      <div class="accuracy-bar">
+        <div class="accuracy-fill" id="accuracy-fill"></div>
+      </div>
+      <p class="accuracy-text" id="accuracy-text">—</p>
+    </div>
+
+    <div class="settings-card">
+      <h2>Settings</h2>
+      <label class="setting">
+        <span>Speed (WPM)</span>
+        <input type="range" id="setting-wpm" min="5" max="40" value="15">
+        <output id="setting-wpm-out">15</output>
+      </label>
+      <label class="setting">
+        <span>Tone (Hz)</span>
+        <input type="range" id="setting-freq" min="400" max="1000" value="700" step="50">
+        <output id="setting-freq-out">700</output>
+      </label>
+      <fieldset class="charset-fieldset">
+        <legend>Characters</legend>
+        <label class="checkbox-label">
+          <input type="checkbox" id="charset-letters" checked> A–Z
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="charset-numbers" checked> 0–9
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="charset-punct"> . , ? !
+        </label>
+      </fieldset>
+      <button type="button" class="btn btn-ghost btn-block" id="reset-stats">Reset stats</button>
+    </div>
+  </aside>
+
+  <footer class="footer">
+  <p>Press <kbd>Space</kbd> in Listen mode to replay · <kbd>Enter</kbd> to check</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
